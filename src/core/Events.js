@@ -48,6 +48,10 @@ var Common = require('./Common');
             return;
         }
 
+        if (!object.events) {
+            return;
+        }
+
         // handle Events.off(object, callback)
         if (typeof eventNames === 'function') {
             callback = eventNames;
