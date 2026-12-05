@@ -262,7 +262,7 @@ var Common = require('../core/Common');
         if (scaleX < 0 && scaleY > 0 || scaleX > 0 && scaleY < 0)
             vertices.reverse();
 
-        for (var i = 0, delta; i < vertices.length; i++) {
+        for (var i = 0; i < vertices.length; i++) {
             var vertex = vertices[i];
             vertex.index = i;
 
