@@ -263,9 +263,11 @@ var Common = require('../core/Common');
             vertices.reverse();
 
         for (var i = 0, delta; i < vertices.length; i++) {
-            delta = Vector.sub(vertices[i], point);
-            vertices[i].x = point.x + delta.x * scaleX;
-            vertices[i].y = point.y + delta.y * scaleY;
+            var vertex = vertices[i];
+            vertex.index = i;
+
+            vertex.x = point.x + (vertex.x - point.x) * scaleX;
+            vertex.y = point.y + (vertex.y - point.y) * scaleY;
         }
 
         return vertices;
