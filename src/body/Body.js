@@ -703,14 +703,18 @@ var Axes = require('../geometry/Axes');
             Body.setInertia(part, Body._inertiaScale * Vertices.inertia(part.vertices, part.mass));
             Vertices.translate(part.vertices, { x: part.position.x, y: part.position.y });
 
-            if (i > 0) {
-                totalArea += part.area;
-                totalInertia += part.inertia;
-            }
-
             // scale position
             part.position.x = point.x + (part.position.x - point.x) * scaleX;
             part.position.y = point.y + (part.position.y - point.y) * scaleY;
+
+            if (i > 0) {
+                totalArea += part.area;
+                // include the parallel axis term, as in Body._totalProperties:
+                // a part's inertia is about its own centre, so its contribution
+                // about the body's centre also depends on its offset from it
+                totalInertia += part.inertia + part.mass * Math.pow(
+                    Vector.magnitude(Vector.sub(part.position, body.position)), 2);
+            }
 
             // update bounds
             Bounds.update(part.bounds, part.vertices, body.velocity);
