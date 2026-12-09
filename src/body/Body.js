@@ -538,6 +538,7 @@ var Axes = require('../geometry/Axes');
     /**
      * Sets the current linear velocity of the body.  
      * Affects body speed.
+     * Updates the previous position to account for the duration of the last time step.
      * @method setVelocity
      * @param {body} body
      * @param {vector} velocity
@@ -553,6 +554,8 @@ var Axes = require('../geometry/Axes');
 
     /**
      * Gets the current linear velocity of the body.
+     * Returns displacement per base time step (1000 / 60 ms), normalised from the last time step.
+     * For example, moving 2 units in 1000 / 120 ms gives a velocity of 4 units along that axis.
      * @method getVelocity
      * @param {body} body
      * @return {vector} velocity
@@ -1063,7 +1066,7 @@ var Axes = require('../geometry/Axes');
      * 
      * See `Body.getVelocity` for details.
      * 
-     * Equivalent to the magnitude of `body.angularVelocity` (always positive).
+     * The x and y components describe linear motion. Their magnitude is `body.speed`.
      * 
      * @readOnly
      * @property velocity
