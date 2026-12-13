@@ -125,6 +125,10 @@ var Body = require('../body/Body');
 
             // reset all composite modified flags
             Composite.setModified(world, false, false, true);
+
+            // Check the previous contacts before they are discarded and gravity is applied.
+            if (engine.enableSleeping && pairs.list.length > 0)
+                Sleeping._wakeAfterRemoval(allBodies, pairs.list);
         }
 
         // update sleeping if enabled
