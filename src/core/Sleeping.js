@@ -60,6 +60,76 @@ var Common = require('./Common');
     };
 
     /**
+     * Wakes sleeping contacts of removed bodies, including the rest of a sleeping stack.
+     * @method _wakeAfterRemoval
+     * @private
+     * @param {body[]} bodies
+     * @param {pair[]} pairs
+     */
+    Sleeping._wakeAfterRemoval = function(bodies, pairs) {
+        var remaining = {},
+            contacts,
+            stack = [],
+            pair, bodyA, bodyB, body, neighbours, i;
+
+        for (i = 0; i < bodies.length; i++) {
+            remaining[bodies[i].id] = bodies[i];
+        }
+
+        // A body moved between composites can still be in the same world.
+        for (i = 0; i < pairs.length; i++) {
+            pair = pairs[i];
+            if (pair.isSensor)
+                continue;
+
+            bodyA = pair.collision.parentA;
+            bodyB = pair.collision.parentB;
+
+            if (remaining[bodyA.id] !== bodyA)
+                body = bodyB;
+            else if (remaining[bodyB.id] !== bodyB)
+                body = bodyA;
+            else
+                continue;
+
+            if (body.isSleeping && !body.isStatic && remaining[body.id] === body)
+                stack.push(body);
+        }
+
+        if (stack.length === 0)
+            return;
+
+        // Inactive pairs retain sleeping contacts. Never propagate across a shared static floor.
+        contacts = {};
+        for (i = 0; i < pairs.length; i++) {
+            pair = pairs[i];
+            bodyA = pair.collision.parentA;
+            bodyB = pair.collision.parentB;
+
+            if (pair.isSensor || bodyA.isStatic || bodyB.isStatic || !bodyA.isSleeping || !bodyB.isSleeping)
+                continue;
+
+            (contacts[bodyA.id] || (contacts[bodyA.id] = [])).push(bodyB);
+            (contacts[bodyB.id] || (contacts[bodyB.id] = [])).push(bodyA);
+        }
+
+        while (stack.length > 0) {
+            body = stack.pop();
+            if (remaining[body.id] !== body)
+                continue;
+
+            remaining[body.id] = null;
+            Sleeping.set(body, false);
+            neighbours = contacts[body.id];
+            if (neighbours) {
+                for (i = 0; i < neighbours.length; i++) {
+                    stack.push(neighbours[i]);
+                }
+            }
+        }
+    };
+
+    /**
      * Given a set of colliding pairs, wakes the sleeping bodies involved.
      * @method afterCollisions
      * @param {pair[]} pairs
