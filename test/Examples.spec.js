@@ -90,6 +90,30 @@ describe(`Integration checks (${examples.length})`, () => {
         expect(Object.keys(dev)).toEqual(examples);
         expect(Object.keys(build)).toEqual(examples);
     });
+
+    test('Render draws springs crossing the view even when both anchors are outside', () => {
+        const { Composite, Constraint, Engine, Render } = requireUncached('../build/matter.dev');
+        const context = {
+            fillRect() {}, setTransform() {}, translate() {},
+            beginPath() {}, moveTo: jest.fn(), lineTo() {}, stroke() {}
+        };
+        const render = Render.create({
+            engine: Engine.create(),
+            canvas: { style: {}, getContext: () => context },
+            bounds: { min: { x: 0, y: 0 }, max: { x: 100, y: 100 } }
+        });
+        const spring = y => Constraint.create({
+            pointA: { x: -10, y },
+            pointB: { x: 110, y },
+            render: { type: 'spring', anchors: false }
+        });
+
+        Composite.add(render.engine.world, [spring(50), spring(150)]);
+        Render.world(render);
+
+        expect(context.moveTo).toHaveBeenCalledTimes(1);
+        expect(context.moveTo).toHaveBeenCalledWith(-10, 50);
+    });
 });
 
 // Experimental regression comparison checks.

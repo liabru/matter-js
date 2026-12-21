@@ -408,8 +408,13 @@ var Mouse = require('../core/Mouse');
                 if (!pointAWorld || !pointBWorld)
                     continue;
 
-                if (Bounds.contains(render.bounds, pointAWorld) || Bounds.contains(render.bounds, pointBWorld))
+                // A constraint can cross the view even when both endpoints are outside.
+                if (Math.min(pointAWorld.x, pointBWorld.x) <= render.bounds.max.x
+                    && Math.max(pointAWorld.x, pointBWorld.x) >= render.bounds.min.x
+                    && Math.min(pointAWorld.y, pointBWorld.y) <= render.bounds.max.y
+                    && Math.max(pointAWorld.y, pointBWorld.y) >= render.bounds.min.y) {
                     constraints.push(constraint);
+                }
             }
 
             // transform the view
