@@ -430,7 +430,7 @@ var Axes = require('../geometry/Axes');
                 hullCentre = Vertices.centre(hull);
 
             Body.setVertices(body, hull);
-            Vertices.translate(body.vertices, hullCentre);
+            Vertices.translate(body.vertices, Vector.sub(hullCentre, body.position));
         }
 
         // sum the properties of all compound parts of the parent body
@@ -487,9 +487,10 @@ var Axes = require('../geometry/Axes');
         if (updateVelocity) {
             body.positionPrev.x = body.position.x;
             body.positionPrev.y = body.position.y;
-            body.velocity.x = delta.x;
-            body.velocity.y = delta.y;
-            body.speed = Vector.magnitude(delta);
+            var timeScale = Body._baseDelta / body.deltaTime;
+            body.velocity.x = delta.x * timeScale;
+            body.velocity.y = delta.y * timeScale;
+            body.speed = Vector.magnitude(body.velocity);
         } else {
             body.positionPrev.x += delta.x;
             body.positionPrev.y += delta.y;
@@ -517,8 +518,8 @@ var Axes = require('../geometry/Axes');
         
         if (updateVelocity) {
             body.anglePrev = body.angle;
-            body.angularVelocity = delta;
-            body.angularSpeed = Math.abs(delta);
+            body.angularVelocity = delta * Body._baseDelta / body.deltaTime;
+            body.angularSpeed = Math.abs(body.angularVelocity);
         } else {
             body.anglePrev += delta;
         }
