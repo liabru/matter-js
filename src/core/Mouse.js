@@ -50,6 +50,9 @@ var Common = require('../core/Common');
             if (touches) {
                 mouse.button = 0;
                 event.preventDefault();
+            } else if (mouse.button === 0 && typeof event.buttons === 'number' && (event.buttons & 1) === 0) {
+                // The primary button may have been released outside the bound element.
+                mouse.button = -1;
             }
 
             mouse.absolute.x = position.x;
