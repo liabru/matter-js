@@ -143,6 +143,16 @@ var Axes = require('../geometry/Axes');
     var _initProperties = function(body, options) {
         options = options || {};
 
+        var isStatic = body.isStatic;
+        body.isStatic = false;
+
+        // restore part masses before calculating the compound mass and inertia
+        var parts = body.parts || [];
+        for (var i = 0; i < parts.length; i++) {
+            if (parts[i].isStatic)
+                Body.setStatic(parts[i], false);
+        }
+
         // init required properties (order is important)
         Body.set(body, {
             bounds: body.bounds || Bounds.create(body.vertices),
@@ -150,7 +160,6 @@ var Axes = require('../geometry/Axes');
             anglePrev: body.anglePrev || body.angle,
             vertices: body.vertices,
             parts: body.parts || [body],
-            isStatic: body.isStatic,
             isSleeping: body.isSleeping,
             parent: body.parent || body
         });
@@ -166,6 +175,9 @@ var Axes = require('../geometry/Axes');
             mass: options.mass || body.mass,
             inertia: options.inertia || body.inertia
         });
+
+        // preserve the fully initialised dynamic properties before making a body static
+        Body.setStatic(body, isStatic);
 
         // render properties
         var defaultFillStyle = (body.isStatic ? '#14151f' : Common.choose(['#f19648', '#f5d259', '#f55a3c', '#063e7b', '#ececd1'])),
