@@ -221,7 +221,10 @@ var Body = require('./Body');
      * @return {composite} The original composite with the composite removed
      */
     Composite.removeCompositeAt = function(composite, position) {
-        composite.composites.splice(position, 1);
+        var removed = composite.composites.splice(position, 1)[0];
+
+        if (removed && removed.parent === composite)
+            removed.parent = null;
         Composite.setModified(composite, true, true, false);
         return composite;
     };
@@ -355,6 +358,12 @@ var Body = require('./Body');
         }
 
         composite.constraints.length = 0;
+
+        for (var i = 0; i < composite.composites.length; i++) {
+            if (composite.composites[i].parent === composite)
+                composite.composites[i].parent = null;
+        }
+
         composite.composites.length = 0;
 
         Composite.setModified(composite, true, true, false);
