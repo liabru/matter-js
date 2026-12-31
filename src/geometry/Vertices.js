@@ -317,7 +317,6 @@ var Common = require('../core/Common');
             });
 
             var diagonalRadius = Math.sqrt(2 * Math.pow(currentRadius, 2)),
-                radiusVector = Vector.mult(Common.clone(prevNormal), currentRadius),
                 midNormal = Vector.normalise(Vector.mult(Vector.add(prevNormal, nextNormal), 0.5)),
                 scaledVertex = Vector.sub(vertex, Vector.mult(midNormal, diagonalRadius));
 
@@ -334,11 +333,18 @@ var Common = require('../core/Common');
             if (precision % 2 === 1)
                 precision += 1;
 
+            // The loop takes ceil(precision) samples for fractional auto quality.
+            precision = Math.ceil(precision);
+
+            // Place each vertex at the intersection of two successive tangents.
+            // This keeps the first and last tangents parallel to the original
+            // edges without duplicating points where rounded corners meet.
             var alpha = Math.acos(Vector.dot(prevNormal, nextNormal)),
-                theta = alpha / precision;
+                theta = alpha / precision,
+                radiusVector = Vector.mult(prevNormal, currentRadius / Math.cos(theta * 0.5));
 
             for (var j = 0; j < precision; j++) {
-                newVertices.push(Vector.add(Vector.rotate(radiusVector, theta * j), scaledVertex));
+                newVertices.push(Vector.add(Vector.rotate(radiusVector, theta * (j + 0.5)), scaledVertex));
             }
         }
 

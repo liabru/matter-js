@@ -92,6 +92,36 @@ describe(`Integration checks (${examples.length})`, () => {
     });
 });
 
+describe('Chamfered rectangles', () => {
+    const Bodies = require('../src/factory/Bodies');
+    const Collision = require('../src/collision/Collision');
+
+    test('Straight edges stay level at low, automatic and explicit quality', () => {
+        for (const [quality, count] of [[1, 2], [-1, 3], [4, 4]]) {
+            const body = Bodies.rectangle(0, 0, 100, 40, { chamfer: { radius: 5, quality } });
+            const vertices = body.vertices;
+            expect(vertices).toHaveLength(4 * count);
+
+            for (let i = 0; i < 4; i++) {
+                const start = vertices[(i + 1) * count - 1];
+                const end = vertices[((i + 1) * count) % vertices.length];
+                const axis = i % 2 === 0 ? 'y' : 'x';
+                expect(start[axis]).toBeCloseTo(end[axis], 10);
+            }
+        }
+    });
+
+    test('Meeting chamfers retain distinct vertices and valid collision axes', () => {
+        const body = Bodies.rectangle(0, 0, 80, 40, { chamfer: { radius: 20, quality: 4 } });
+        const box = Bodies.rectangle(0, 0, 10, 10);
+        expect(body.vertices).toHaveLength(16);
+        expect(Collision.collides(body, box)).not.toBeNull();
+        for (const axis of body.axes) {
+            expect(axis.x * axis.x + axis.y * axis.y).toBeCloseTo(1, 10);
+        }
+    });
+});
+
 // Experimental regression comparison checks.
 if (testComparison) {
     describe(`Regression checks (${examples.length})`, () => {
